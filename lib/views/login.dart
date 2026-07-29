@@ -1,9 +1,13 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:gymbro_classrun/configs/colors.dart';
+import 'package:http/http.dart' as http;
 
 TextEditingController usernameController = TextEditingController();
+TextEditingController passwordController = TextEditingController();
 var store = GetStorage();
 
 class LoginScreen extends StatelessWidget {
@@ -81,9 +85,31 @@ class LoginScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 MaterialButton(
-                  onPressed: () {
+                  onPressed: () async {
+                    var response = await http.get(
+                      Uri.parse(
+                        "http://localhost/gymbrosclass2026/login.php?phone=${usernameController.text}&password=${passwordController.text}",
+                      ),
+                    );
+
+                    var responseBody = jsonDecode(response.body);
+                    int loggedIn = responseBody['success'];
+
+                    if (loggedIn == 1) {
+                      Get.snackbar("Success", "Login successful");
+                      Get.toNamed("/home");
+                    } else {
+                      Get.snackbar("Error", "Invalid username or password");
+                    }
+
                     store.write("username", usernameController.text);
-                    Get.toNamed("/home");
+                    store.write("userid", responseBody['data'][0]['id']);
+                    store.write(
+                      "firstname",
+                      responseBody['data'][0]['firstname'],
+                    );
+                    //use the data stored here like the first name inorder to use in another page like the dashboard and say..
+                    // "Welcome back, ${store.read("firstname")}"
                   },
                   color: primaryColor,
                   textColor: secondaryColor,

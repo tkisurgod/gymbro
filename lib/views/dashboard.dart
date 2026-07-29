@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gymbro_classrun/configs/colors.dart';
 import 'package:gymbro_classrun/data/gym_class.dart';
+import 'package:gymbro_classrun/views/login.dart';
 import 'package:gymbro_classrun/views/widgets/class_card.dart';
 
 // Overview tab: greeting, weekly stats and the next booked class.
@@ -14,9 +15,11 @@ class Dashboard extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        const Text(
-          "Welcome back!",
-          style: TextStyle(
+        Text(
+          store.read('username') != null
+              ? "Welcome back, ${store.read('username')}!"
+              : "Welcome back!",
+          style: const TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.bold,
             color: secondaryColor,
