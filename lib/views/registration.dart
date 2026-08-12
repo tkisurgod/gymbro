@@ -1,9 +1,27 @@
-import 'package:flutter/material.dart';
-import 'package:gymbro_classrun/configs/colors.dart';
+import 'dart:convert';
 
-class RegisterScreen extends StatelessWidget {
+import 'package:flutter/material.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:get/get_navigation/src/extension_navigation.dart';
+import 'package:gymbro_classrun/configs/colors.dart';
+import 'package:http/http.dart' as http;
+bool registering = false;
+
+TextEditingController passwordController = TextEditingController();
+TextEditingController confirmPasswordController = TextEditingController();
+TextEditingController emailController = TextEditingController();
+TextEditingController firstNameController = TextEditingController();
+TextEditingController lastNameController = TextEditingController();
+TextEditingController userNameController = TextEditingController();
+
+class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
+  @override
+  State<RegisterScreen> createState() => _RegisterScreenState();
+}
+
+class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -46,7 +64,7 @@ class RegisterScreen extends StatelessWidget {
               ),
               SizedBox(height: 20),
               Text(
-                "Username",
+                "First Name",
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -57,7 +75,37 @@ class RegisterScreen extends StatelessWidget {
                 decoration: InputDecoration(
                   border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.person),
-                  hintText: 'Enter your username',
+                  hintText: 'Enter your first name',
+                ),
+              ),
+              Text(
+                "Last Name",
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: primaryColor,
+                ),
+              ),
+              TextField(
+                decoration: InputDecoration(
+                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.person),
+                  hintText: 'Enter your last name',
+                ),
+              ),
+              Text(
+                "User Name",
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: primaryColor,
+                ),
+              ),
+              TextField(
+                decoration: InputDecoration(
+                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.person),
+                  hintText: 'Enter your user name',
                 ),
               ),
               Text(
@@ -84,6 +132,7 @@ class RegisterScreen extends StatelessWidget {
                 ),
               ),
               TextField(
+                controller: passwordController,
                 decoration: InputDecoration(
                   border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.lock),
@@ -100,6 +149,7 @@ class RegisterScreen extends StatelessWidget {
                 ),
               ),
               TextField(
+                controller: confirmPasswordController,
                 decoration: InputDecoration(
                   border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.lock),
@@ -112,12 +162,44 @@ class RegisterScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   MaterialButton(
-                    onPressed: () {},
+                    onPressed: () async {
+                      if(firstNameController.text.isEmpty || lastNameController.text.isEmpty || emailController.text.isEmpty || passwordController.text.isEmpty || confirmPasswordController.text.isEmpty) {
+                        Get.snackbar("Error", "Please fill in all fields!");
+                        return;
+                      } else if(passwordController.text != confirmPasswordController.text) {
+                        Get.snackbar("Error", "Passwords do not match");
+                        return;
+                      } else {
+                        setState(() {
+                          registering = true;
+                        });
+                      var response = await http.post(
+                        Uri.parse("http://localhost/gymbros/create.php"),
+                        body: {
+                          "firstname": firstNameController.text,
+                          "lastname": lastNameController.text,
+                          "username": userNameController.text,
+                          "email": emailController.text,
+                          "password": passwordController.text,
+                          "confirm_password": confirmPasswordController.text,
+                        },
+                      );
+                      setState(() {
+                        registering = false;
+                      });
+                      var serverResponse = jsonDecode(response.body);
+                      if(serverResponse[ 'success'] == 1) {
+                        Get.snackbar("Success", "Registration successful");
+                        Get.toNamed('/login');
+                      } else {
+                        Get.snackbar("Error", "Failed to register");
+                      }}
+                    },
                     color: primaryColor,
                     textColor: secondaryColor,
                     height: 50,
                     minWidth: 200,
-                    child: Text("Register"),
+                    child: registering? CircularProgressIndicator(color: Colors.white) : Text("Register"),
                   ),
                 ],
               ),

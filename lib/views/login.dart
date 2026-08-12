@@ -73,6 +73,7 @@ class LoginScreen extends StatelessWidget {
               ),
             ),
             TextField(
+              controller: passwordController,
               decoration: InputDecoration(
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.lock),
@@ -88,7 +89,7 @@ class LoginScreen extends StatelessWidget {
                   onPressed: () async {
                     var response = await http.get(
                       Uri.parse(
-                        "http://localhost/gymbrosclass2026/login.php?phone=${usernameController.text}&password=${passwordController.text}",
+                        "http://localhost/gymbro/login.php?username=${usernameController.text}&password=${passwordController.text}",
                       ),
                     );
 
@@ -108,8 +109,6 @@ class LoginScreen extends StatelessWidget {
                       "firstname",
                       responseBody['data'][0]['firstname'],
                     );
-                    //use the data stored here like the first name inorder to use in another page like the dashboard and say..
-                    // "Welcome back, ${store.read("firstname")}"
                   },
                   color: primaryColor,
                   textColor: secondaryColor,
