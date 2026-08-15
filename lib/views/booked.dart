@@ -10,7 +10,9 @@ import 'package:http/http.dart' as http;
 var store = GetStorage();
 
 class MyBookings extends StatefulWidget {
-  const MyBookings({super.key});
+  final bool darkMode;
+
+  const MyBookings({super.key, this.darkMode = false});
 
   @override
   State<MyBookings> createState() => _MyBookingsState();
@@ -67,6 +69,10 @@ class _MyBookingsState extends State<MyBookings> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = widget.darkMode == true;
+    final textColor = isDark ? Colors.white : Colors.black87;
+    final mutedTextColor = isDark ? Colors.white70 : Colors.grey[600];
+
     if (loading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -75,7 +81,7 @@ class _MyBookingsState extends State<MyBookings> {
       return Center(
         child: Text(
           "You haven't booked any classes yet.",
-          style: TextStyle(color: Colors.grey[600]),
+          style: TextStyle(color: mutedTextColor),
         ),
       );
     }
@@ -87,6 +93,7 @@ class _MyBookingsState extends State<MyBookings> {
         final gymClass = bookedClasses[index];
         return ClassCard(
           gymClass: gymClass,
+          darkMode: isDark,
           trailing: IconButton(
             tooltip: "Cancel booking",
             icon: const Icon(Icons.cancel_outlined, color: Colors.redAccent),

@@ -9,7 +9,9 @@ import 'package:http/http.dart' as http;
 var store = GetStorage();
 
 class BookingHistory extends StatefulWidget {
-  const BookingHistory({super.key});
+  final bool darkMode;
+
+  const BookingHistory({super.key, this.darkMode = false});
 
   @override
   State<BookingHistory> createState() => _BookingHistoryState();
@@ -48,6 +50,10 @@ class _BookingHistoryState extends State<BookingHistory> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = widget.darkMode;
+    final textColor = isDark ? Colors.white : Colors.black87;
+    final mutedTextColor = isDark ? Colors.white70 : Colors.grey[600];
+
     if (loading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -56,7 +62,7 @@ class _BookingHistoryState extends State<BookingHistory> {
       return Center(
         child: Text(
           "No completed classes yet.",
-          style: TextStyle(color: Colors.grey[600]),
+          style: TextStyle(color: mutedTextColor),
         ),
       );
     }
@@ -68,6 +74,7 @@ class _BookingHistoryState extends State<BookingHistory> {
         final gymClass = classHistory[index];
         return ClassCard(
           gymClass: gymClass,
+          darkMode: isDark,
           trailing: const Icon(Icons.check_circle, color: Colors.green),
         );
       },

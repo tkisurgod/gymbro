@@ -11,7 +11,9 @@ import 'package:http/http.dart' as http;
 var store = GetStorage();
 
 class AvailableClasses extends StatefulWidget {
-  const AvailableClasses({super.key});
+  final bool darkMode;
+
+  const AvailableClasses({super.key, this.darkMode = false});
 
   @override
   State<AvailableClasses> createState() => _AvailableClassesState();
@@ -69,12 +71,21 @@ class _AvailableClassesState extends State<AvailableClasses> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = widget.darkMode == true;
+    final textColor = isDark ? Colors.white : secondaryColor;
+    final mutedTextColor = isDark ? Colors.white70 : Colors.grey[600];
+
     if (loading) {
       return const Center(child: CircularProgressIndicator());
     }
 
     if (classes.isEmpty) {
-      return const Center(child: Text("No classes available"));
+      return Center(
+        child: Text(
+          "No classes available",
+          style: TextStyle(color: textColor),
+        ),
+      );
     }
 
     return ListView.builder(
@@ -84,6 +95,7 @@ class _AvailableClassesState extends State<AvailableClasses> {
         final gymClass = classes[index];
         return ClassCard(
           gymClass: gymClass,
+          darkMode: isDark,
           trailing: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -99,7 +111,7 @@ class _AvailableClassesState extends State<AvailableClasses> {
               const SizedBox(height: 4),
               Text(
                 "${gymClass.spotsLeft} spots left",
-                style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                style: TextStyle(fontSize: 11, color: mutedTextColor),
               ),
             ],
           ),

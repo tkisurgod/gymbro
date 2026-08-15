@@ -2,6 +2,7 @@ import 'package:curved_navigation_bar/curved_navigation_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:gymbro_classrun/configs/colors.dart';
+import 'package:gymbro_classrun/main.dart';
 import 'package:gymbro_classrun/views/available.dart';
 import 'package:gymbro_classrun/views/booked.dart';
 import 'package:gymbro_classrun/views/dashboard.dart';
@@ -17,13 +18,6 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _position = 0;
 
-  final List<Widget> _screens = const [
-    Dashboard(),
-    AvailableClasses(),
-    MyBookings(),
-    BookingHistory(),
-  ];
-
   final List<String> _titles = const [
     "Dashboard",
     "Available Classes",
@@ -33,17 +27,25 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final darkMode = appTheme.value == true;
+    final screens = [
+      Dashboard(key: ValueKey('dashboard-${darkMode ? 'dark' : 'light'}'), darkMode: darkMode),
+      AvailableClasses(key: ValueKey('available-${darkMode ? 'dark' : 'light'}'), darkMode: darkMode),
+      MyBookings(key: ValueKey('bookings-${darkMode ? 'dark' : 'light'}'), darkMode: darkMode),
+      BookingHistory(key: ValueKey('history-${darkMode ? 'dark' : 'light'}'), darkMode: darkMode),
+    ];
+
     return Scaffold(
-      backgroundColor: Colors.grey[100],
+      backgroundColor: darkMode ? const Color(0xFF1E1E1E) : Colors.grey[100],
       appBar: AppBar(
         title: Text(_titles[_position]),
         backgroundColor: primaryColor,
-        foregroundColor: secondaryColor,
+        foregroundColor: darkMode ? Colors.white : secondaryColor,
         centerTitle: true,
         actions: [
           IconButton(
             icon: const Icon(Icons.settings),
-            onPressed: () {},
+            onPressed: () => Get.toNamed("/settings"),
           ),
           IconButton(
             icon: const Icon(Icons.logout),
@@ -52,7 +54,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       bottomNavigationBar: CurvedNavigationBar(
-        backgroundColor: Colors.grey[100]!,
+        backgroundColor: darkMode ? const Color(0xFF1E1E1E) : Colors.grey[100]!,
         color: primaryColor,
         buttonBackgroundColor: primaryColor,
         height: 60,
@@ -70,7 +72,7 @@ class _HomeScreenState extends State<HomeScreen> {
           });
         },
       ),
-      body: _screens[_position],
+      body: screens[_position],
     );
   }
 }

@@ -9,13 +9,19 @@ import 'package:gymbro_classrun/data/gym_class.dart';
 class ClassCard extends StatelessWidget {
   final GymClass gymClass;
   final Widget? trailing;
+  final bool darkMode;
 
-  const ClassCard({super.key, required this.gymClass, this.trailing});
+  const ClassCard({super.key, required this.gymClass, this.trailing, this.darkMode = false});
 
   @override
   Widget build(BuildContext context) {
+    final isDark = darkMode || Theme.of(context).brightness == Brightness.dark;
+    final titleColor = isDark ? Colors.white : secondaryColor;
+    final subtitleColor = isDark ? Colors.white70 : Colors.grey[600];
+
     return Card(
       elevation: 2,
+      color: isDark ? const Color(0xFF2A2A2A) : null,
       margin: const EdgeInsets.symmetric(vertical: 8),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
@@ -24,7 +30,9 @@ class ClassCard extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 26,
-              backgroundColor: primaryColor.withValues(alpha: 0.15),
+              backgroundColor: isDark
+                  ? Colors.white.withAlpha(20)
+                  : primaryColor.withValues(alpha: 0.15),
               child: Icon(gymClass.icon, color: primaryColor, size: 28),
             ),
             const SizedBox(width: 14),
@@ -34,16 +42,16 @@ class ClassCard extends StatelessWidget {
                 children: [
                   Text(
                     gymClass.name,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.bold,
-                      color: secondaryColor,
+                      color: titleColor,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     gymClass.trainer,
-                    style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                    style: TextStyle(color: subtitleColor, fontSize: 13),
                   ),
                   const SizedBox(height: 8),
                   Wrap(
@@ -83,12 +91,20 @@ class _MetaChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 15, color: Colors.grey[600]),
+        Icon(icon, size: 15, color: isDark ? Colors.white70 : Colors.grey[600]),
         const SizedBox(width: 4),
-        Text(label, style: TextStyle(fontSize: 12, color: Colors.grey[700])),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            color: isDark ? Colors.white70 : Colors.grey[700],
+          ),
+        ),
       ],
     );
   }
