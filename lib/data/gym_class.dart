@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 /// A single gym class that a member can browse, book, and attend.
 class GymClass {
+  final int? id;
+  final int? bookingId;
   final String name;
   final String trainer;
   final String time;
@@ -11,6 +13,8 @@ class GymClass {
   final IconData icon;
 
   const GymClass({
+    this.id,
+    this.bookingId,
     required this.name,
     required this.trainer,
     required this.time,
@@ -19,6 +23,34 @@ class GymClass {
     required this.calories,
     required this.icon,
   });
+
+  factory GymClass.fromJson(Map<String, dynamic> json, {int? bookingId}) {
+    String iconName = json['icon'] ?? 'fitness_center';
+    IconData iconData = _getIcon(iconName);
+    
+    return GymClass(
+      id: int.tryParse(json['id'].toString()),
+      bookingId: bookingId,
+      name: json['class_name'] ?? json['name'] ?? '',
+      trainer: json['trainer_name'] ?? '',
+      time: json['time'] ?? '',
+      durationMins: int.tryParse(json['duration_mins'].toString()) ?? 0,
+      spotsLeft: int.tryParse(json['current_spots'].toString()) ?? 0,
+      calories: int.tryParse(json['calories'].toString()) ?? 0,
+      icon: iconData,
+    );
+  }
+
+  static IconData _getIcon(String name) {
+    final icons = {
+      'local_fire_department': Icons.local_fire_department,
+      'directions_bike': Icons.directions_bike,
+      'self_improvement': Icons.self_improvement,
+      'sports_mma': Icons.sports_mma,
+      'fitness_center': Icons.fitness_center,
+    };
+    return icons[name] ?? Icons.fitness_center;
+  }
 }
 
 /// Classes on the timetable that a member can still book.

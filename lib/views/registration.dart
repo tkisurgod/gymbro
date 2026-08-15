@@ -72,6 +72,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
               ),
               TextField(
+                controller: firstNameController,
                 decoration: InputDecoration(
                   border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.person),
@@ -87,6 +88,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
               ),
               TextField(
+                controller: lastNameController,
                 decoration: InputDecoration(
                   border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.person),
@@ -102,6 +104,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
               ),
               TextField(
+                controller: userNameController,
                 decoration: InputDecoration(
                   border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.person),
@@ -117,6 +120,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
               ),
               TextField(
+                controller: emailController,
                 decoration: InputDecoration(
                   border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.email),
@@ -174,7 +178,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           registering = true;
                         });
                       var response = await http.post(
-                        Uri.parse("http://localhost/gymbros/create.php"),
+                        Uri.parse("http://localhost/gymbro/create.php"),
                         body: {
                           "firstname": firstNameController.text,
                           "lastname": lastNameController.text,
@@ -207,10 +211,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
+                  GestureDetector(
+                    onTap: () {
+                      Get.toNamed("/login");
+                    },
+                    child:
                   Text(
                     "Already have an account? Log in!",
                     style: TextStyle(fontSize: 16, color: Colors.blueAccent),
-                  ),
+                  ),)
                 ],
               ),
             ],
